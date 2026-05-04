@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeTable Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Time<span>Table</span> Maker</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')">🏠 Home</button>
+    <button class="nav-btn" onclick="showPage('builder')">🗓️ Builder</button>
+    <button class="nav-btn" onclick="showPage('about')">👤 About</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-tag">✦ SMART TIMETABLE MAKER</div>
+    <h1>Create Beautiful<br><span>Timetables Instantly</span></h1>
+    <p>Add your subjects, pick your slots, and generate a clean printable timetable — for students and teachers alike.</p>
+  </div>
+
+  <div class="role-select">
+    <div class="role-card" id="role-student" onclick="selectRole('Student')">
+      <div class="role-icon">🎒</div>
+      <div class="role-name">Student</div>
+      <div class="role-desc">Create your class schedule</div>
+    </div>
+    <div class="role-card" id="role-teacher" onclick="selectRole('Teacher')">
+      <div class="role-icon">📋</div>
+      <div class="role-name">Teacher</div>
+      <div class="role-desc">Plan your teaching timetable</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;">
+    <button class="btn btn-primary" onclick="startBuilder()" style="font-size:1rem;padding:14px 36px;">
+      🚀 Start Building
+    </button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:50px;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+      <div style="font-size:1.5rem;margin-bottom:10px;">🎨</div>
+      <div style="font-weight:600;margin-bottom:6px;">Color-coded Subjects</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">Each subject gets its own color for quick identification</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+      <div style="font-size:1.5rem;margin-bottom:10px;">✏️</div>
+      <div style="font-weight:600;margin-bottom:6px;">Click to Edit</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">Click any cell to add, change or clear a subject</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+      <div style="font-size:1.5rem;margin-bottom:10px;">📄</div>
+      <div style="font-weight:600;margin-bottom:6px;">Save as PDF</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">Export your timetable to a clean printable PDF</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+      <div style="font-size:1.5rem;margin-bottom:10px;">💾</div>
+      <div style="font-weight:600;margin-bottom:6px;">Auto Save</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">Your timetable is saved in the browser automatically</div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILDER PAGE -->
+<div class="page" id="page-builder">
+  <div class="builder-header">
+    <div>
+      <div class="builder-title">🗓️ <span>Timetable</span> Builder</div>
+      <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;" id="builder-role-label">Select a role from Home first</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearAll()">🗑️ Clear All</button>
+      <button class="btn btn-success" onclick="savePDF()">📄 Save PDF</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="settings-panel">
+    <h3>⚙ Settings</h3>
+    <div class="settings-grid">
+      <div class="form-group">
+        <label>Timetable Name</label>
+        <input type="text" id="tt-name" placeholder="e.g. My Weekly Schedule" oninput="updateTTName()" value="My Timetable">
+      </div>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="user-name" placeholder="Enter your name" oninput="saveData()">
+      </div>
+      <div class="form-group">
+        <label>Start Time</label>
+        <input type="time" id="start-time" value="08:00" onchange="rebuildGrid()">
+      </div>
+      <div class="form-group">
+        <label>Slot Duration (mins)</label>
+        <select id="slot-duration" onchange="rebuildGrid()">
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60" selected>1 hour</option>
+          <option value="90">1.5 hours</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Number of Slots</label>
+        <select id="num-slots" onchange="rebuildGrid()">
+          <option value="6">6 slots</option>
+          <option value="8" selected>8 slots</option>
+          <option value="10">10 slots</option>
+          <option value="12">12 slots</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Days</label>
+        <select id="num-days" onchange="rebuildGrid()">
+          <option value="5" selected>Mon–Fri</option>
+          <option value="6">Mon–Sat</option>
+          <option value="7">All Week</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subject Manager -->
+  <div class="subject-manager">
+    <h3>📚 Subjects</h3>
+    <div class="subject-add-row">
+      <input type="text" id="subj-input" placeholder="Add subject name..." onkeydown="if(event.key==='Enter')addSubject()">
+      <button class="btn btn-primary" onclick="addSubject()">+ Add</button>
+    </div>
+    <div class="subject-chips" id="subject-chips"></div>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="openGenerateModal()" style="background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:0.92rem;padding:11px 26px;">
+        ✨ Auto-Generate Timetable
+      </button>
+      <span style="font-size:0.82rem;color:var(--text-muted);">Set slots per subject → fills the whole week instantly</span>
+    </div>
+  </div>
+
+  <!-- Timetable -->
+  <div class="timetable-wrap">
+    <div class="timetable-name-bar">
+      <div id="tt-name-display">My Timetable</div>
+      <div id="tt-role-badge">Student</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="tt-table"><thead></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div id="legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;"></div>
+
+  <!-- Stats -->
+  <div id="stats-bar" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;gap:24px;flex-wrap:wrap;"></div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+  <div style="margin-bottom:28px;">
+    <div style="font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--accent);letter-spacing:1px;margin-bottom:8px;">ABOUT</div>
+    <h1 style="font-size:1.8rem;font-weight:700;">Developer & Project Info</h1>
+  </div>
+
+  <div class="about-grid">
+    <div>
+      <div class="about-card">
+        <div class="about-card-header">
+          <div class="about-avatar">👨‍💻</div>
+          <h2>Vaibhav Sharma</h2>
+          <p>Frontend Engineering Student</p>
+        </div>
+        <div class="about-card-body">
+          <div class="about-info-row">
+            <span class="lbl">Student ID</span>
+            <span class="val">2511981261</span>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">Year</span>
+            <span class="val">1st Year</span>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">Branch</span>
+            <span class="val">CSE</span>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">Subject</span>
+            <span class="val">Frontend Engineering</span>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">University</span>
+            <span class="val">Chitkara University</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-project-card">
+      <h3>✦ Project Overview</h3>
+      <h2>TimeTable Maker</h2>
+      <p>
+        TimeTable Maker is an interactive web application built using HTML, CSS, and JavaScript
+        that allows both students and teachers to create, edit, and export their weekly timetables.
+        The goal was to make scheduling simple, visual, and enjoyable — without needing any external tools or apps.
+      </p>
+      <p>
+        The project focuses on clean UI design, ease of use, and practical functionality.
+        Users can customize their time slots, add subjects with automatic color coding, click any cell
+        to assign a subject, and export the final timetable as a PDF.
+      </p>
+
+      <ul class="feature-list">
+        <li><span class="feature-badge">🎒</span> Student & Teacher mode support</li>
+        <li><span class="feature-badge">🎨</span> Auto color-coded subjects</li>
+        <li><span class="feature-badge">✏️</span> Click-to-edit any cell</li>
+        <li><span class="feature-badge">⚙️</span> Customizable time slots & duration</li>
+        <li><span class="feature-badge">📄</span> Export to PDF feature</li>
+        <li><span class="feature-badge">💾</span> Auto-save in browser (localStorage)</li>
+        <li><span class="feature-badge">📊</span> Live stats (classes per subject)</li>
+      </ul>
+
+      <div class="tech-tags">
+        <span class="tech-tag">HTML5</span>
+        <span class="tech-tag">CSS3</span>
+        <span class="tech-tag">JavaScript</span>
+        <span class="tech-tag">jsPDF</span>
+        <span class="tech-tag">html2canvas</span>
+        <span class="tech-tag">LocalStorage API</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATE MODAL -->
+<div class="modal-overlay" id="gen-modal">
+  <div class="modal" style="max-width:480px;">
+    <h3>✨ Auto-Generate Timetable</h3>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:20px;">Set how many slots per week each subject should get. The timetable will be filled automatically — you can edit it after.</p>
+    <div id="gen-subject-rows" style="display:flex;flex-direction:column;gap:12px;max-height:300px;overflow-y:auto;margin-bottom:20px;"></div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;" id="gen-summary"></div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeGenModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="runGenerate()" style="background:linear-gradient(135deg,var(--accent),var(--accent2));">🚀 Generate</button>
+    </div>
+  </div>
+</div>
+
+<!-- CELL MODAL -->
+<div class="modal-overlay" id="cell-modal">
+  <div class="modal">
+    <h3>📝 Edit Cell</h3>
+    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;" id="modal-cell-info"></div>
+    <div class="form-group">
+      <label>Select Subject</label>
+      <select id="modal-subject-select">
+        <option value="">-- Free / Empty --</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="applyCell()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
